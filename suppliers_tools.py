@@ -7,7 +7,7 @@ from db import _query, DEFAULT_LIMIT, paged
 def list_suppliers(supplier:str | None = None, limit: int = DEFAULT_LIMIT, offset: int = 0) -> dict:
     """List Suppliers (Supplier Name, Contact Name, City, Address, Country).  
     Returns up to `limit` rows (max 100); if has_more is true, call again with a larger offset.
-    Optionally filter by part of the supplier name.
+    Optionally filter by partial supplier name.
     For full supplier info, use get_supplier."""
     where, params = "", ()
     if supplier:
@@ -23,7 +23,7 @@ def list_suppliers(supplier:str | None = None, limit: int = DEFAULT_LIMIT, offse
 
 @mcp.tool()
 def list_suppliers_by_city(city: str, limit: int = DEFAULT_LIMIT, offset: int = 0) -> dict:
-    """List suppliers in a city (exact city name, not case-sensitive). 
+    """List suppliers in a city by exact city name. 
     Returns up to `limit` rows (max 100); if has_more is true, call again with a larger  offset. 
     For full supplier info use get_supplier."""
     where = "WHERE City = ? COLLATE NOCASE"
@@ -39,8 +39,8 @@ def list_suppliers_by_city(city: str, limit: int = DEFAULT_LIMIT, offset: int = 
 @mcp.tool()
 def list_suppliers_by_products(product: str | None = None, limit: int = DEFAULT_LIMIT, offset: int = 0) -> dict:
     """List products with their supplier (Product Name, Unit, Price, Supplier Name, City, Country), sorted by supplier. 
-    Optionally filter by part of the product name. 
     Returns up to `limit` rows (max 100); if has_more is true, call again with a larger offset. 
+    Optionally filter by partial product name. 
     For full supplier info use get_supplier."""
     joins = "FROM Products p JOIN Suppliers s ON s.SupplierID = p.SupplierID"
     where, params = "", ()

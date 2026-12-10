@@ -19,7 +19,7 @@ def list_shippers(limit: int = DEFAULT_LIMIT, offset: int = 0) -> dict:
 
 @mcp.tool()
 def get_shipper(shipper: str) -> dict:
-    """Searches up a shipper using the shipper name.
+    """Searches a shipper by exact shipper name.
     Returns Shipper Name, Phone"""
     rows = _query("SELECT ShipperName AS [Shipper Name], Phone FROM Shippers WHERE ShipperName = ? COLLATE NOCASE", (shipper, ))
 

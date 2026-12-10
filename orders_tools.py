@@ -15,7 +15,7 @@ def list_orders(limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
         " LEFT JOIN Shippers sh ON o.ShipperID = sh.ShipperID"  
     )
     return paged(
-        "SELECT o.OrderID AS [Order No], c.CustomerName AS [Order Customer], e.LastName || ', ' || e.FirstName AS [Order Employee], o.OrderDate AS [Order Date], sh.ShipperName AS [Order Shipper] "
+        "SELECT o.OrderID AS [Order No], c.CustomerName AS [Customer Name], e.LastName || ', ' || e.FirstName AS [Order Employee], o.OrderDate AS [Order Date], sh.ShipperName AS [Order Shipper] "
         f" {line_joins} ORDER BY o.OrderID"
         , f"SELECT COUNT(*) AS n {line_joins}"
         , ()
@@ -26,21 +26,21 @@ def list_orders(limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
 
 
 @mcp.tool()
-def get_order_details(order_number: int) -> list[dict]:
-    """Searches Order Details using the Order Number.
+def get_order_details(order_no: int) -> list[dict]:
+    """Searches Order Details by Order No.
     Returns Order Number, ProductName, Quantity
     """
-    if order_number:
+    if order_no:
         rows = _query(
-            "SELECT od.OrderID AS [Order Number], p.ProductName, od.Quantity"
+            "SELECT od.OrderID AS [Order No], p.ProductName, od.Quantity"
             " FROM OrderDetails od"
             " LEFT JOIN Products p on od.ProductID = p.ProductID"
             " WHERE od.OrderID = ?"
-            , (order_number, )
+            , (order_no, )
         )
 
     if not rows:
-        return [{"msg":f"Zero rows for order number {order_number}. Use list_orders for order numbers. Call again with adjusted values."}]
+        return [{"msg":f"Zero rows for order number {order_no}. Use list_orders for order numbers. Call again with adjusted values."}]
 
     return rows
         

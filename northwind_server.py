@@ -7,6 +7,7 @@ import orders_tools
 import products_tools
 import shippers_tools
 import suppliers_tools
+import sales_tools
 
 ABOUT = """\
 Northwind MCP Server (read-only)

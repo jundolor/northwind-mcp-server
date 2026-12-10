@@ -7,7 +7,7 @@ from db import DEFAULT_LIMIT, paged
 def list_categories(category: str | None = None, limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
     """List Categories. Returns up to `limit` rows (max 100). 
     Returns up to `limit` rows (max 100); if has_more is true, call again with a larger  offset. 
-    Optionally filter by part of category name.
+    Optionally filter partial category name.
     Returns Category Name, Description
     """
     where, params = "", ()
