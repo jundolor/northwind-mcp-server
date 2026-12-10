@@ -18,6 +18,7 @@ Tools: list_* tools browse records, get_* tools return one record.
 Limits: list tools cap results (default 20, maximum 100) and support paging.
 Attribution: Northwind sample data originally by Microsoft; see the
 repository README for the source and license.
+Summaries: sales_summary_* tools give number of sales and total sales amount.
 """
 
 @mcp.resource("northwind://about")
