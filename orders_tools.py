@@ -5,7 +5,7 @@ from db import _query, DEFAULT_LIMIT, paged
 
 @mcp.tool()
 def list_orders(limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
-    """List Orders (Order No, Order Customer, Order Employee, Order Date, Order Shipper), sorted by Order No.
+    """List Orders (Order No, Customer Name, Order Employee, Order Date, Order Shipper), sorted by Order No.
        Returns up to `limit` rows  (max 100); if has_more is true, call again with a larger offset. 
        For full order details, use get_order_details"""
     line_joins = (
@@ -27,20 +27,20 @@ def list_orders(limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
 
 @mcp.tool()
 def get_order_details(order_no: int) -> list[dict]:
-    """Searches Order Details by Order No.
-    Returns Order Number, ProductName, Quantity
-    """
-    if order_no:
-        rows = _query(
-            "SELECT od.OrderID AS [Order No], p.ProductName, od.Quantity"
-            " FROM OrderDetails od"
-            " LEFT JOIN Products p on od.ProductID = p.ProductID"
-            " WHERE od.OrderID = ?"
-            , (order_no, )
-        )
+    """Return the line items of one order (Order No, ProductName, Quantity)
+    Use list_orders to find order numbers."""
+    rows = _query(
+        "SELECT od.OrderID AS [Order No], p.ProductName, od.Quantity"
+        " FROM OrderDetails od"
+        " LEFT JOIN Products p on od.ProductID = p.ProductID"
+        " WHERE od.OrderID = ?"
+        " ORDER BY od.OrderDetailID"
+        , (order_no, )
+    )
 
     if not rows:
-        return [{"msg":f"Zero rows for order number {order_no}. Use list_orders for order numbers. Call again with adjusted values."}]
+        return [{"error":f"Zero rows for order number {order_no}. "
+                           "Use list_orders to find valid order numbers."}]
 
     return rows
         
