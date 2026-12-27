@@ -21,11 +21,11 @@ def list_products(product: str | None = None, limit: int = DEFAULT_LIMIT,  offse
 
 @mcp.tool()
 def list_products_by_orders_details(product:str | None=None, limit:int = DEFAULT_LIMIT, offset:int = 0) -> dict:
-    """List Products by order details (Product Name, Orders No, Quantity).
-    Returns up to `limit` rows (max 100); if has_more is true, call again with a larger offset. 
+    """List order lines per product (Product Name, Order No, Order Date,
+    Customer Name, Quantity), sorted by product name.
+    Returns up to `limit` rows (max 100); if has_more is true, call again with a larger offset.
     Optionally filter by part of the product name.
-    For full product info use get_product. 
-    """
+    For full product info use get_product."""
     line_joins = (
         "FROM Products p"
         " LEFT JOIN OrderDetails od ON p.ProductID = od.ProductID"
@@ -38,7 +38,7 @@ def list_products_by_orders_details(product:str | None=None, limit:int = DEFAULT
     return paged(
         "SELECT p.ProductName AS [Product Name], od.OrderID AS [Order No], o.OrderDate AS [Order Date], c.CustomerName AS [Customer Name], od.Quantity"
         f" {line_joins} {where}"
-        " ORDER BY p.ProductName",
+        " ORDER BY p.ProductName, od.OrderDetailID",
         f"SELECT COUNT(*) AS n {line_joins} {where}",
         params,
         limit, offset,
@@ -48,8 +48,9 @@ def list_products_by_orders_details(product:str | None=None, limit:int = DEFAULT
 
 @mcp.tool()
 def get_product(product: str) -> dict:
-    """Searches a single product by exact product name.
-    Returns the Product ID, Product Name, Supplier Name, Category Name, Unit (SKU), Price"""
+    """Look up one product by exact name (case-insensitive). Returns Product ID,
+    Product Name, Supplier Name, Category Name, Unit (package size) and Price.
+    Use list_products to find product names."""
     rows = _query(
             "SELECT p.ProductID AS [Product ID], p.ProductName AS [Product Name],"
             " s.SupplierName AS [Supplier Name], c.CategoryName AS [Category Name],"
@@ -62,6 +63,7 @@ def get_product(product: str) -> dict:
     )
 
     if not rows:
-        return [{"msg": f"Zero rows for {product!r}. Use list_products for product names. Call again with adjusted values."}]
+        return {"error": f"No product named {product!r}. Use list_products to find valid product names."}
+        
 
     return rows[0]
